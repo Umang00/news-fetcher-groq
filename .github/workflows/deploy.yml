@@ -75,7 +75,7 @@ jobs:
                       <p>This is a demonstration of the News Fetcher application. The full application requires a backend server to run.</p>
                       
                       <div class="cta">
-                          <a href="https://github.com/YOUR_USERNAME/news-fetcher-groq" class="btn" target="_blank">
+                          <a href="https://github.com/Umang00/news-fetcher-groq" class="btn" target="_blank">
                               View Source Code on GitHub
                           </a>
                       </div>
@@ -127,7 +127,7 @@ jobs:
                       <h2>🚀 Quick Start</h2>
                       <pre style="background: #f8f9fa; padding: 15px; border-radius: 5px; overflow-x: auto;">
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/news-fetcher-groq.git
+git clone https://github.com/Umang00/news-fetcher-groq.git
 cd news-fetcher-groq
 
 # Install dependencies
@@ -145,9 +145,9 @@ python app.py
                   <div class="demo-section">
                       <h2>🔗 Links</h2>
                       <p>
-                          <a href="https://github.com/YOUR_USERNAME/news-fetcher-groq" target="_blank">📁 GitHub Repository</a> |
-                          <a href="https://github.com/YOUR_USERNAME/news-fetcher-groq/issues" target="_blank">🐛 Report Issues</a> |
-                          <a href="https://github.com/YOUR_USERNAME/news-fetcher-groq/discussions" target="_blank">💬 Discussions</a>
+                          <a href="https://github.com/Umang00/news-fetcher-groq" target="_blank">📁 GitHub Repository</a> |
+                          <a href="https://github.com/Umang00/news-fetcher-groq/issues" target="_blank">🐛 Report Issues</a> |
+                          <a href="https://github.com/Umang00/news-fetcher-groq/discussions" target="_blank">💬 Discussions</a>
                       </p>
                   </div>
               </div>
