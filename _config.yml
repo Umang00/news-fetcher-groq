@@ -1,0 +1,31 @@
+# GitHub Pages Configuration
+title: News Fetcher with Groq AI
+description: Modern news fetcher with Guardian API and Groq AI integration
+author: Umang00
+baseurl: /news-fetcher-groq
+url: https://umang00.github.io
+
+# Build settings
+markdown: kramdown
+highlighter: rouge
+theme: minima
+
+# Plugins
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-seo-tag
+
+# Exclude from processing
+exclude:
+  - README.md
+  - FRONTEND_DEBUGGING_GUIDE.md
+  - GITHUB_SETUP_GUIDE.md
+  - .gitignore
+  - .github/
+  - requirements.txt
+  - app.py
+  - news_fetcher.py
+  - main.py
+  - templates/
+  - .env.example
