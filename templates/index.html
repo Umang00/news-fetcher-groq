@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Fetcher with Groq Function Calling</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .example-btn {
+            background: #f8f9fa;
+            border: 2px solid #e1e5e9;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .example-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            border-color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .results {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f3f4;
+        }
+
+        .results-count {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .clear-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            background: #ff3742;
+            transform: translateY(-1px);
+        }
+
+        .article {
+            border: 1px solid #e1e5e9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+        }
+
+        .article:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .article-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+
+        .article-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .article-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .article-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .article-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .article-link:hover {
+            color: #764ba2;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #f44336;
+            margin-bottom: 20px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .search-form {
+                flex-direction: column;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-newspaper"></i> News Fetcher</h1>
+            <p>Powered by Groq Function Calling & NewsAPI</p>
+        </div>
+
+        <div class="search-container">
+            <form class="search-form" id="searchForm">
+                <input type="text" class="search-input" id="searchInput" 
+                       placeholder="Ask for news in natural language... (e.g., 'Show me tech news from the US')" 
+                       required>
+                <button type="submit" class="search-btn" id="searchBtn">
+                    <i class="fas fa-search"></i>
+                    Search News
+                </button>
+            </form>
+
+            <div class="examples">
+                <div class="example-btn" onclick="setQuery('Show me tech news from the US')">
+                    <i class="fas fa-laptop-code"></i> Tech News US
+                </div>
+                <div class="example-btn" onclick="setQuery('What is the latest sports news?')">
+                    <i class="fas fa-football-ball"></i> Sports News
+                </div>
+                <div class="example-btn" onclick="setQuery('Get business news from India')">
+                    <i class="fas fa-chart-line"></i> Business India
+                </div>
+                <div class="example-btn" onclick="setQuery('Show me AI news')">
+                    <i class="fas fa-robot"></i> AI News
+                </div>
+            </div>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="topicFilter">Topic</label>
+                    <input type="text" id="topicFilter" placeholder="e.g., technology, sports">
+                </div>
+                <div class="filter-group">
+                    <label for="countryFilter">Country</label>
+                    <select id="countryFilter">
+                        <option value="">Any Country</option>
+                        <option value="us">United States</option>
+                        <option value="gb">United Kingdom</option>
+                        <option value="in">India</option>
+                        <option value="ca">Canada</option>
+                        <option value="au">Australia</option>
+                        <option value="de">Germany</option>
+                        <option value="fr">France</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="categoryFilter">Category</label>
+                    <select id="categoryFilter">
+                        <option value="">Any Category</option>
+                        <option value="business">Business</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="health">Health</option>
+                        <option value="science">Science</option>
+                        <option value="sports">Sports</option>
+                        <option value="technology">Technology</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="pageSize">Articles</label>
+                    <select id="pageSize">
+                        <option value="5">5 articles</option>
+                        <option value="10" selected>10 articles</option>
+                        <option value="20">20 articles</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div id="results" class="results" style="display: none;">
+            <div class="results-header">
+                <div class="results-count" id="resultsCount"></div>
+                <button class="clear-btn" onclick="clearResults()">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+            <div id="articlesContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let isLoading = false;
+
+        // Set query from example buttons
+        function setQuery(query) {
+            document.getElementById('searchInput').value = query;
+        }
+
+        // Clear results
+        function clearResults() {
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('topicFilter').value = '';
+            document.getElementById('countryFilter').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('pageSize').value = '10';
+        }
+
+        // Show loading state
+        function showLoading() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Fetching news...</p>
+                </div>
+            `;
+        }
+
+        // Display articles
+        function displayArticles(articles, query) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (!resultsDiv) {
+                console.error('Results div not found');
+                return;
+            }
+
+            // Ensure results div is visible
+            resultsDiv.style.display = 'block';
+
+            // Rebuild the proper DOM structure if it's missing
+            if (!document.getElementById('resultsCount') || !document.getElementById('articlesContainer')) {
+                resultsDiv.innerHTML = `
+                    <div class="results-header">
+                        <div class="results-count" id="resultsCount"></div>
+                        <button class="clear-btn" onclick="clearResults()">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+                    <div id="articlesContainer"></div>
+                `;
+            }
+
+            const articlesContainer = document.getElementById('articlesContainer');
+            const resultsCount = document.getElementById('resultsCount');
+
+            if (!articles || articles.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-newspaper"></i>
+                        <h3>No articles found</h3>
+                        <p>Try a different search term or check your query.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (resultsCount) {
+                resultsCount.textContent = `Found ${articles.length} articles for "${query}"`;
+            }
+            
+            let articlesHTML = '';
+            articles.forEach((article, index) => {
+                const publishedDate = article.published_at ? 
+                    new Date(article.published_at).toLocaleDateString() : 'Unknown date';
+                
+                articlesHTML += `
+                    <div class="article">
+                        <div class="article-title">${article.title}</div>
+                        <div class="article-description">${article.description || 'No description available'}</div>
+                        <div class="article-meta">
+                            <span><i class="fas fa-newspaper"></i> ${article.source}</span>
+                            <span><i class="fas fa-calendar"></i> ${publishedDate}</span>
+                            ${article.author && article.author !== 'Unknown author' ? 
+                                `<span><i class="fas fa-user"></i> ${article.author}</span>` : ''}
+                            ${article.url ? 
+                                `<a href="${article.url}" target="_blank" class="article-link">
+                                    <i class="fas fa-external-link-alt"></i> Read More
+                                </a>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (articlesContainer) {
+                articlesContainer.innerHTML = articlesHTML;
+            }
+        }
+
+        // Display error
+        function displayError(message) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = `
+                <div class="error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Error:</strong> ${message}
+                </div>
+            `;
+        }
+
+        // Search using natural language
+        async function searchWithGroq(query) {
+            try {
+                const response = await fetch('/api/news', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query })
+                });
+
+                const data = await response.json();
+                
+                if (data.success && data.data.success) {
+                    displayArticles(data.data.articles, query);
+                } else {
+                    // If Groq fails, try to extract keywords and use direct API
+                    console.log('Groq API failed, trying fallback to direct API');
+                    const fallbackResult = await tryFallbackSearch(query);
+                    if (fallbackResult) {
+                        displayArticles(fallbackResult.articles, query);
+                    } else {
+                        displayError(data.error || 'Failed to fetch news');
+                    }
+                }
+            } catch (error) {
+                displayError('Network error: ' + error.message);
+            }
+        }
+
+        // Fallback search using direct API when Groq fails
+        async function tryFallbackSearch(query) {
+            try {
+                // Extract potential topic from query
+                const queryLower = query.toLowerCase();
+                let topic = null;
+                
+                if (queryLower.includes('tech') || queryLower.includes('technology')) {
+                    topic = 'technology';
+                } else if (queryLower.includes('sport') || queryLower.includes('sports')) {
+                    topic = 'sports';
+                } else if (queryLower.includes('business') || queryLower.includes('economy')) {
+                    topic = 'business';
+                } else if (queryLower.includes('ai') || queryLower.includes('artificial intelligence')) {
+                    topic = 'artificial intelligence';
+                } else {
+                    // Use the query as topic
+                    topic = query;
+                }
+
+                const response = await fetch('/api/news/direct', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        topic: topic,
+                        page_size: 10
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success && data.data.success) {
+                    return data.data;
+                }
+            } catch (error) {
+                console.log('Fallback search failed:', error);
+            }
+            return null;
+        }
+
+        // Search using direct filters
+        async function searchWithFilters() {
+            const topic = document.getElementById('topicFilter').value;
+            const country = document.getElementById('countryFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const pageSize = document.getElementById('pageSize').value;
+
+            // Only search if we have at least a topic or other filter
+            if (!topic && !country && !category) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/news/direct', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        topic: topic || null,
+                        country: country || null,
+                        category: category || null,
+                        page_size: parseInt(pageSize)
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success && data.data.success) {
+                    const query = [topic, country, category].filter(Boolean).join(', ') || 'Filtered news';
+                    displayArticles(data.data.articles, query);
+                } else {
+                    displayError(data.error || 'Failed to fetch news');
+                }
+            } catch (error) {
+                displayError('Network error: ' + error.message);
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return;
+
+            isLoading = true;
+            document.getElementById('searchBtn').disabled = true;
+            document.getElementById('searchBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+            
+            showLoading();
+            
+            try {
+                await searchWithGroq(query);
+            } finally {
+                isLoading = false;
+                document.getElementById('searchBtn').disabled = false;
+                document.getElementById('searchBtn').innerHTML = '<i class="fas fa-search"></i> Search News';
+            }
+        });
+
+        // Handle filter changes
+        document.getElementById('topicFilter').addEventListener('input', () => {
+            const topic = document.getElementById('topicFilter').value;
+            if (topic.length > 2) {
+                searchWithFilters();
+            }
+        });
+
+        document.getElementById('countryFilter').addEventListener('change', searchWithFilters);
+        document.getElementById('categoryFilter').addEventListener('change', searchWithFilters);
+        document.getElementById('pageSize').addEventListener('change', searchWithFilters);
+
+        // Check API health on load
+        fetch('/api/health')
+            .then(response => response.json())
+            .then(data => {
+                if (!data.assistant_initialized) {
+                    displayError('News assistant not initialized. Please check your API keys in the .env file.');
+                }
+            })
+            .catch(error => {
+                console.error('Health check failed:', error);
+            });
+    </script>
+</body>
+</html>
